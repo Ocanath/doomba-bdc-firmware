@@ -60,7 +60,7 @@ dartt_mctl_params_t gl_dp =
 		},
 
 		.open_loop_vq = 0,
-		.open_loop_vd = 100,
+		.open_loop_vd = 0,
 
 		.unused_1 = 0,
 		.use_uart_encoder = 0,
