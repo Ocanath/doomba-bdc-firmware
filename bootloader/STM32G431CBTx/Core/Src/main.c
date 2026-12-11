@@ -17,7 +17,7 @@ int main(void)
 	MX_FDCAN1_Init();
 	MX_USART2_UART_Init();
 	dartt_bl_init(&gl_bootloader);
-	HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, 1);
+
 	while (1)
 	{
 		dartt_bl_event_handler(&gl_bootloader);
