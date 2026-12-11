@@ -43,8 +43,12 @@
 		<link>
 			<name>Core/Src/shared</name>
 			<type>2</type>
-			<locationURI>PARENT-2-PROJECT_LOC/shared</locationURI>
+			<locationURI>PARENT-2-PROJECT_LOC/external/dartt_bootloader/shared</locationURI>
 		</link>
-
+		<link>
+			<name>Core/Src/stm32-dma-cobs-uart</name>
+			<type>2</type>
+			<locationURI>PARENT-2-PROJECT_LOC/external/stm32-dma-cobs-uart/dma-uart-src</locationURI>
+		</link>
 	</linkedResources>
 </projectDescription>
