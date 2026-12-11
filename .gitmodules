@@ -16,3 +16,6 @@
 [submodule "external/stm32-dma-cobs-uart"]
 	path = external/stm32-dma-cobs-uart
 	url = https://github.com/ocanath/stm32-dma-cobs-uart
+[submodule "external/dartt_bootloader"]
+	path = external/dartt_bootloader
+	url = https://github.com/ocanath/dartt_bootloader
