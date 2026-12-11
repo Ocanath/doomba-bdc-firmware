@@ -3,6 +3,7 @@
 #include "dartt.h"
 #include "dartt_bl.h"
 #include "m_dma_uart.h"
+#include "uart_buffers.h"
 
 extern dartt_bl_t gl_bootloader;
 

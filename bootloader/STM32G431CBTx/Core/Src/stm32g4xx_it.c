@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "m_dma_uart.h"
+#include "uart_buffers.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -206,7 +207,7 @@ void SysTick_Handler(void)
   */
 void DMA1_Channel1_IRQHandler(void)
 {
-	m_uart_rxdma_handler(&hdma_usart2_rx);
+	m_uart_rxdma_handler(DMA1, hdma_usart2_rx.ChannelIndex);
 }
 
 /**
@@ -214,7 +215,7 @@ void DMA1_Channel1_IRQHandler(void)
   */
 void DMA1_Channel2_IRQHandler(void)
 {
-	m_uart_txdma_handler(&hdma_usart2_tx);
+	m_uart_txdma_handler(DMA1, hdma_usart2_tx.ChannelIndex);
 }
 
 /**
@@ -222,7 +223,7 @@ void DMA1_Channel2_IRQHandler(void)
   */
 void USART2_IRQHandler(void)
 {
-	m_uart_it_handler((uart_it_t * )(&m_huart2));
+	m_uart_it_handler(&m_huart2);
 }
 
 /* USER CODE BEGIN 1 */

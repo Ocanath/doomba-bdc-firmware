@@ -5,6 +5,7 @@
  *      Author: redux
  */
 #include "init.h"
+#include "uart_buffers.h"
 
 FDCAN_HandleTypeDef hfdcan1;
 
@@ -144,7 +145,20 @@ void MX_USART2_UART_Init(void)
 		Error_Handler();
 	}
 	/* USER CODE BEGIN USART2_Init 2 */
-	m_uart_start_interrupts(&m_huart2);
+	init_dma_uart(
+			&m_huart2,
+			huart2.Instance,
+			hdma_usart2_rx.Instance,
+			hdma_usart2_tx.Instance,
+			gl_uart_rx_buf,
+			sizeof(gl_uart_rx_buf),
+			gl_uart_rx_decoded_buf,
+			sizeof(gl_uart_rx_decoded_buf),
+			gl_uart_tx_buf,
+			sizeof(gl_uart_tx_buf)
+	);
+	m_huart2.de_port = NULL;//sentinel pointer value
+	m_huart2.de_pin = 0;
 	/* USER CODE END USART2_Init 2 */
 
 }
