@@ -36,6 +36,7 @@ uint32_t dartt_bl_get_attributes(dartt_bl_t * pbl)
 
 uint32_t dartt_bl_handle_comms(dartt_bl_t * pbl)
 {
+	m_uart_drain_cobs_decode(&m_huart2);
 	unsigned char dartt_misc_address = dartt_get_complementary_address((unsigned char)(pbl->fds.module_number & 0xFF));
 
 	/*Handle DARTT over UART*/
