@@ -56,10 +56,20 @@ uint32_t dartt_bl_handle_comms(dartt_bl_t * pbl)
 			}
 			if(m_huart2.tx_buf_alias.len != 0)
 			{
-				m_huart2.tx_mem.length = m_huart2.tx_buf_alias.len;
-				rc = cobs_encode_single_buffer(&m_huart2.tx_mem);
+//				m_huart2.tx_mem.length = m_huart2.tx_buf_alias.len;
+				cobs_buf_t txbuf = {
+						.buf = &m_huart2.tx_buf_alias.buf[0],
+						.size = m_huart2.tx_buf_alias.size,
+						.length = m_huart2.tx_buf_alias.len,
+						.encoded_state = COBS_DECODED
+				};
+
+				rc = cobs_encode_single_buffer(&txbuf);
+				m_huart2.tx_mem.length = txbuf.length + 4;
 				if(rc == COBS_SUCCESS)
 				{
+//					while(m_uart_idle_stat(&m_huart2) == false);	//crude. spin until reply is ready
+//					m_uart_clear_idle(&m_huart2);
 					m_uart_dma_transmit(&m_huart2);
 				}
 				else
