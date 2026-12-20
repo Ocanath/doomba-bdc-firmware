@@ -166,6 +166,45 @@ void audio_recv_callback(payload_layer_msg_t * pld)
 	}
 }
 
+int dartt_handle_comms(unsigned char dartt_misc_address)
+{
+	m_uart_drain_cobs_decode(&m_huart2);
+
+	int rc = 0;
+	/*Handle DARTT over UART*/
+	if(m_huart2.rx_decoded.length != 0)
+	{
+		if(m_huart2.rx_decoded.buf[0] == dartt_misc_address)
+		{
+			rc = dartt_frame_to_payload(&m_huart2.rx_decode_alias, TYPE_SERIAL_MESSAGE, PAYLOAD_ALIAS, &m_huart2.rx_pld_msg);
+			if(rc == DARTT_PROTOCOL_SUCCESS)
+			{
+				rc = dartt_parse_general_message(&m_huart2.rx_pld_msg, TYPE_SERIAL_MESSAGE, &gl_dp_alias, &m_huart2.tx_buf_alias);
+			}
+			if(rc == DARTT_PROTOCOL_SUCCESS)
+			{
+				audio_recv_callback(&m_huart2.rx_pld_msg);
+				if(m_huart2.tx_buf_alias.len != 0)
+				{
+					m_huart2.tx_mem.length = m_huart2.tx_buf_alias.len;
+					rc = cobs_encode_single_buffer(&m_huart2.tx_mem);
+					if(rc == COBS_SUCCESS)
+					{
+						m_uart_dma_transmit(&m_huart2);
+					}
+				}
+			}
+		}
+		else if(m_huart2.rx_decoded.buf[0] == gl_dp.fds_mp.module_number)
+		{
+			//todo: something
+			rc = 0;
+		}
+		m_huart2.rx_decoded.length = 0;
+	}
+	return rc;
+}
+
 int main(void)
 {
 
@@ -221,7 +260,7 @@ int main(void)
 	 */
 	while(1)
 	{
-
+		m_uart_drain_cobs_decode(&m_huart2);
 		/*Handle DARTT over UART*/
 		if(m_huart2.rx_decoded.length != 0)
 		{
