@@ -166,28 +166,28 @@ void audio_recv_callback(payload_layer_msg_t * pld)
 	}
 }
 
-int dartt_handle_comms(unsigned char dartt_misc_address)
+int dartt_handle_comms(dma_uart_t * h, unsigned char dartt_misc_address)
 {
-	m_uart_drain_cobs_decode(&m_huart2);
+	m_uart_drain_cobs_decode(h);
 
 	int rc = 0;
 	/*Handle DARTT over UART*/
-	if(m_huart2.rx_decoded.length != 0)
+	if(h->rx_decoded.length != 0)
 	{
-		if(m_huart2.rx_decoded.buf[0] == dartt_misc_address)
+		if(h->rx_decoded.buf[0] == dartt_misc_address)
 		{
-			rc = dartt_frame_to_payload(&m_huart2.rx_decode_alias, TYPE_SERIAL_MESSAGE, PAYLOAD_ALIAS, &m_huart2.rx_pld_msg);
+			rc = dartt_frame_to_payload(&h->rx_decode_alias, TYPE_SERIAL_MESSAGE, PAYLOAD_ALIAS, &h->rx_pld_msg);
 			if(rc == DARTT_PROTOCOL_SUCCESS)
 			{
-				rc = dartt_parse_general_message(&m_huart2.rx_pld_msg, TYPE_SERIAL_MESSAGE, &gl_dp_alias, &m_huart2.tx_buf_alias);
+				rc = dartt_parse_general_message(&h->rx_pld_msg, TYPE_SERIAL_MESSAGE, &gl_dp_alias, &h->tx_buf_alias);
 			}
 			if(rc == DARTT_PROTOCOL_SUCCESS)
 			{
-				audio_recv_callback(&m_huart2.rx_pld_msg);
-				if(m_huart2.tx_buf_alias.len != 0)
+				audio_recv_callback(&h->rx_pld_msg);
+				if(h->tx_buf_alias.len != 0)
 				{
-					m_huart2.tx_mem.length = m_huart2.tx_buf_alias.len;
-					rc = cobs_encode_single_buffer(&m_huart2.tx_mem);
+					h->tx_mem.length = h->tx_buf_alias.len;
+					rc = cobs_encode_single_buffer(&h->tx_mem);
 					if(rc == COBS_SUCCESS)
 					{
 						m_uart_dma_transmit(&m_huart2);
@@ -195,12 +195,12 @@ int dartt_handle_comms(unsigned char dartt_misc_address)
 				}
 			}
 		}
-		else if(m_huart2.rx_decoded.buf[0] == gl_dp.fds_mp.module_number)
+		else if(h->rx_decoded.buf[0] == gl_dp.fds_mp.module_number)
 		{
 			//todo: something
 			rc = 0;
 		}
-		m_huart2.rx_decoded.length = 0;
+		h->rx_decoded.length = 0;
 	}
 	return rc;
 }
@@ -260,7 +260,7 @@ int main(void)
 	 */
 	while(1)
 	{
-		dartt_handle_comms(dartt_misc_address);
+		dartt_handle_comms(&m_huart2, dartt_misc_address);
 
 		/*Do the control modes*/
 		if(gl_dp.control_mode == FOC_MODE)
